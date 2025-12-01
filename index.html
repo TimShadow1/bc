@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликай и ешь борщ!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5e9d9 0%, #e8c39e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #5c3d2e;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #8b4513;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0522d;
+            margin-bottom: 15px;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #8b4513;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: #a0522d;
+            margin-top: 5px;
+        }
+        
+        .borscht-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .borscht-container:hover {
+            transform: scale(1.03);
+        }
+        
+        .borscht-container:active {
+            transform: scale(0.98);
+        }
+        
+        .borscht-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 15px 30px rgba(139, 69, 19, 0.3);
+            border: 12px solid #8b4513;
+        }
+        
+        .click-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        
+        .click-effect {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 140, 0, 0.7);
+            pointer-events: none;
+            animation: clickAnimation 0.5s ease-out;
+            z-index: 1;
+        }
+        
+        @keyframes clickAnimation {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+        
+        .achievements {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .achievements h2 {
+            text-align: center;
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .achievement-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .achievement {
+            background-color: #f5e9d9;
+            border-radius: 10px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .achievement.locked {
+            opacity: 0.6;
+        }
+        
+        .achievement.unlocked {
+            background-color: #ffd8a6;
+            border: 2px solid #ffa726;
+        }
+        
+        .achievement-icon {
+            font-size: 1.5rem;
+            color: #8b4513;
+        }
+        
+        .achievement-text {
+            font-size: 0.95rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        button {
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #a0522d;
+            transform: translateY(-3px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .reset-btn {
+            background-color: #d2691e;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #8b4513;
+            font-size: 0.9rem;
+            padding: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .borscht-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .borscht-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils"></i> Кликай и ешь борщ!</h1>
+            <p class="subtitle">Кликай на тарелку с борщом, чтобы съесть его. Собери все достижения!</p>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="counter">0</div>
+                <div class="stat-label">Тарелок съедено</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="clicks-per-second">0</div>
+                <div class="stat-label">Кликов в секунду</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="total-clicks">0</div>
+                <div class="stat-label">Всего кликов</div>
+            </div>
+        </div>
+        
+        <div class="borscht-container">
+            <img src="https://i.ytimg.com/vi/-sFvGHvjuvg/maxresdefault.jpg" alt="Тарелка с борщом" class="borscht-image">
+            <div class="click-area" id="click-area"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="auto-clicker-btn">
+                <i class="fas fa-robot"></i> Автокликер (50 борщей)
+            </button>
+            <button id="reset-btn" class="reset-btn">
+                <i class="fas fa-redo"></i> Сбросить прогресс
+            </button>
+        </div>
+        
+        <div class="achievements">
+            <h2><i class="fas fa-trophy"></i> Достижения</h2>
+            <div class="achievement-list" id="achievement-list">
+                <!-- Достижения будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Сделано с любовью к борщу! Приятного аппетита! 🍲</p>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация переменных
+        let borschtCount = 0;
+        let totalClicks = 0;
+        let clicksPerSecond = 0;
+        let autoClickerActive = false;
+        let autoClickerInterval;
+        
+        // Элементы DOM
+        const counterElement = document.getElementById('counter');
+        const totalClicksElement = document.getElementById('total-clicks');
+        const clicksPerSecondElement = document.getElementById('clicks-per-second');
+        const clickArea = document.getElementById('click-area');
+        const autoClickerBtn = document.getElementById('auto-clicker-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const achievementList = document.getElementById('achievement-list');
+        
+        // Достижения
+        const achievements = [
+            { id: 1, name: "Попробовал борщ", description: "Съесть первую тарелку", threshold: 1, icon: "🥄" },
+            { id: 2, name: "Любитель борща", description: "Съесть 10 тарелок", threshold: 10, icon: "🍲" },
+            { id: 3, name: "Борщеголик", description: "Съесть 50 тарелок", threshold: 50, icon: "👨‍🍳" },
+            { id: 4, name: "Борщевой король", description: "Съесть 100 тарелок", threshold: 100, icon: "👑" },
+            { id: 5, name: "Безумный кликер", description: "Сделать 200 кликов", threshold: 200, icon: "⚡" },
+            { id: 6, name: "Сметанный магнат", description: "Съесть 500 тарелок", threshold: 500, icon: "🥛" },
+            { id: 7, name: "Легенда о борще", description: "Съесть 1000 тарелок", threshold: 1000, icon: "🏆" }
+        ];
+        
+        // Загружаем сохранённые данные из localStorage
+        function loadGameData() {
+            const savedData = localStorage.getItem('borschtGameData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                borschtCount = data.borschtCount || 0;
+                totalClicks = data.totalClicks || 0;
+                clicksPerSecond = data.clicksPerSecond || 0;
+                autoClickerActive = data.autoClickerActive || false;
+                
+                // Обновляем интерфейс
+                updateCounter();
+                updateClicksPerSecond();
+                
+                // Активируем автокликер, если он был активен
+                if (autoClickerActive) {
+                    activateAutoClicker();
+                    autoClickerBtn.innerHTML = '<i class="fas fa-robot"></i> Автокликер активен!';
+                    autoClickerBtn.disabled = true;
+                }
+                
+                // Загружаем достижения
+                loadAchievements();
+            } else {
+                // Инициализируем достижения, если нет сохранённых данных
+                initializeAchievements();
+            }
+        }
+        
+        // Сохраняем данные игры в localStorage
+        function saveGameData() {
+            const gameData = {
+                borschtCount,
+                totalClicks,
+                clicksPerSecond,
+                autoClickerActive,
+                achievements: achievements.map(ach => ({ 
+                    id: ach.id, 
+                    unlocked: ach.unlocked || false 
+                }))
+            };
+            localStorage.setItem('borschtGameData', JSON.stringify(gameData));
+        }
+        
+        // Инициализируем достижения
+        function initializeAchievements() {
+            achievements.forEach(achievement => {
+                achievement.unlocked = borschtCount >= achievement.threshold;
+            });
+            renderAchievements();
+        }
+        
+        // Загружаем достижения
+        function loadAchievements() {
+            const savedData = localStorage.getItem('borschtGameData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                const savedAchievements = data.achievements || [];
+                
+                achievements.forEach(achievement => {
+                    const savedAchievement = savedAchievements.find(a => a.id === achievement.id);
+                    achievement.unlocked = savedAchievement ? savedAchievement.unlocked : borschtCount >= achievement.threshold;
+                });
+            }
+            renderAchievements();
+        }
+        
+        // Отображаем достижения
+        function renderAchievements() {
+            achievementList.innerHTML = '';
+            achievements.forEach(achievement => {
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                
+                achievementElement.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-text">
+                        <div><strong>${achievement.name}</strong></div>
+                        <div>${achievement.description}</div>
+                        <div><small>${achievement.threshold} тарелок</small></div>
+                    </div>
+                `;
+                
+                achievementList.appendChild(achievementElement);
+            });
+        }
+        
+        // Обновляем счётчик
+        function updateCounter() {
+            counterElement.textContent = borschtCount;
+            totalClicksElement.textContent = totalClicks;
+            
+            // Проверяем достижения
+            checkAchievements();
+        }
+        
+        // Обновляем клики в секунду
+        function updateClicksPerSecond() {
+            clicksPerSecondElement.textContent = clicksPerSecond;
+        }
+        
+        // Проверяем достижения
+        function checkAchievements() {
+            let updated = false;
+            
+            achievements.forEach(achievement => {
+                if (!achievement.unlocked && borschtCount >= achievement.threshold) {
+                    achievement.unlocked = true;
+                    updated = true;
+                    
+                    // Показываем уведомление о достижении
+                    showAchievementNotification(achievement);
+                }
+            });
+            
+            if (updated) {
+                renderAchievements();
+                saveGameData();
+            }
+        }
+        
+        // Показываем уведомление о достижении
+        function showAchievementNotification(achievement) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(to right, #ffd8a6, #ffa726);
+                color: #5c3d2e;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                animation: slideIn 0.5s ease-out;
+            `;
+            
+            notification.innerHTML = `
+                <div style="font-size: 1.8rem;">${achievement.icon}</div>
+                <div>
+                    <div><strong>Достижение разблокировано!</strong></div>
+                    <div>${achievement.name}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Удаляем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.5s ease-out forwards';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+            
+            // Добавляем стили для анимации
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Создаём эффект клика
+        function createClickEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.style.left = `${x - 25}px`;
+            effect.style.top = `${y - 25}px`;
+            
+            document.querySelector('.borscht-container').appendChild(effect);
+            
+            // Удаляем эффект после анимации
+            setTimeout(() => {
+                effect.remove();
+            }, 500);
+        }
+        
+        // Обработчик клика по борщу
+        function handleClick(event) {
+            // Получаем координаты клика
+            const rect = clickArea.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // Создаём эффект клика
+            createClickEffect(x, y);
+            
+            // Увеличиваем счётчики
+            borschtCount++;
+            totalClicks++;
+            
+            // Обновляем интерфейс
+            updateCounter();
+            
+            // Сохраняем данные
+            saveGameData();
+            
+            // Воспроизводим звук клика (если доступно)
+            playClickSound();
+        }
+        
+        // Воспроизведение звука клика
+        function playClickSound() {
+            // Создаём простой звук клика
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800 + Math.random() * 200;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                console.log("Аудио не поддерживается");
+            }
+        }
+        
+        // Активируем автокликер
+        function activateAutoClicker() {
+            if (autoClickerActive) return;
+            
+            autoClickerActive = true;
+            clicksPerSecond = 1;
+            updateClicksPerSecond();
+            
+            autoClickerInterval = setInterval(() => {
+                borschtCount++;
+                updateCounter();
+                saveGameData();
+            }, 1000);
+        }
+        
+        // Сбрасываем игру
+        function resetGame() {
+            if (confirm("Вы уверены, что хотите сбросить весь прогресс?")) {
+                borschtCount = 0;
+                totalClicks = 0;
+                clicksPerSecond = 0;
+                autoClickerActive = false;
+                
+                clearInterval(autoClickerInterval);
+                
+                updateCounter();
+                updateClicksPerSecond();
+                
+                autoClickerBtn.innerHTML = '<i class="fas fa-robot"></i> Автокликер (50 борщей)';
+                autoClickerBtn.disabled = false;
+                
+                initializeAchievements();
+                saveGameData();
+            }
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            // Загружаем сохранённые данные
+            loadGameData();
+            
+            // Добавляем обработчик клика
+            clickArea.addEventListener('click', handleClick);
+            
+            // Обработчик кнопки автокликера
+            autoClickerBtn.addEventListener('click', () => {
+                if (borschtCount >= 50 && !autoClickerActive) {
+                    borschtCount -= 50;
+                    updateCounter();
+                    activateAutoClicker();
+                    autoClickerBtn.innerHTML = '<i class="fas fa-robot"></i> Автокликер активен!';
+                    autoClickerBtn.disabled = true;
+                    saveGameData();
+                } else if (!autoClickerActive) {
+                    alert("Нужно съесть минимум 50 тарелок борща, чтобы активировать автокликер!");
+                }
+            });
+            
+            // Обработчик кнопки сброса
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Добавляем стили для анимации уведомлений
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Запускаем игру при загрузке страницы
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
